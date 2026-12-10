@@ -4,7 +4,7 @@ import { ArrowRight, Boxes, Droplets, Factory, Fan, Flame, Gauge, LayoutGrid, Pa
 import type { ReactNode } from "react";
 import type { PublicProduct } from "@/lib/public-cms";
 import type { ProductNavigationGroup } from "@/lib/product-navigation";
-import { catalogHref, keyParameters } from "@/lib/catalog-presentation";
+import { catalogHref, keyParameters, PRODUCT_PAGE_SIZE } from "@/lib/catalog-presentation";
 import { interiorProductPhoto } from "@/lib/interior-product-images";
 import { ContentPagination, getPageSlice } from "@/components/content-pagination";
 
@@ -73,7 +73,7 @@ export function ProductCatalog({ products, groups, group, query, sort, page }: {
   });
   if (sort === "name") results.sort((left, right) => left.title.localeCompare(right.title));
   if (sort === "newest") results.sort((left, right) => right.releaseTime.localeCompare(left.releaseTime));
-  const pageSize = 6;
+  const pageSize = PRODUCT_PAGE_SIZE;
   const { currentPage, items } = getPageSlice(results, page, pageSize);
   const params = { group: active?.slug, q: query, sort };
   return (

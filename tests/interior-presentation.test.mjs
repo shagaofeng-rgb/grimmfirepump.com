@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { existsSync } from "node:fs";
-import { boundedQuery, catalogHref, displayParameter, keyParameters } from "../src/lib/catalog-presentation.ts";
+import { boundedQuery, catalogHref, catalogPagePath, displayParameter, keyParameters } from "../src/lib/catalog-presentation.ts";
+import { applicationForModel, productDuties } from "../src/data/application-pump-duties.ts";
 import { interiorProductPhoto } from "../src/lib/interior-product-images.ts";
 import { estimateWaterPumpPower } from "../src/lib/pump-power.ts";
 
@@ -25,6 +26,25 @@ test("catalog query handling bounds untrusted input and builds stable view URLs"
   assert.equal(boundedQuery(["EDJ", "Diesel"]), "");
   assert.equal(boundedQuery("  long model  ", 4), "long");
   assert.equal(catalogHref("/products", { group: "water supply", q: "A&B", sort: "" }), "/products?group=water+supply&q=A%26B");
+  assert.equal(catalogPagePath(1), "/products");
+  assert.equal(catalogPagePath(11), "/products?page=11");
+});
+
+test("application duties link back to the same nine distinct models", () => {
+  const slugs = new Set();
+  for (const app of ["industrial-plant-fire-protection", "oil-gas-fire-pump-package", "power-plant-fire-pump-system", "warehouse-fire-protection"]) {
+    for (const { title, models } of productDuties(app)) {
+      for (const slug of models) {
+        assert.ok(!slugs.has(slug));
+        slugs.add(slug);
+        assert.deepEqual(applicationForModel(slug), { application: app, title });
+      }
+    }
+  }
+  assert.equal(slugs.size, 9);
+  assert.equal(applicationForModel("unknown-model"), undefined);
+  assert.deepEqual(productDuties("unknown-application"), []);
+  assert.deepEqual(productDuties("constructor"), []);
 });
 
 test("optimized images only replace known original files, never CMS uploads", () => {

@@ -5,6 +5,8 @@ import { ArrowRight, Check, ClipboardList, Gauge, PanelsTopLeft } from "lucide-r
 import { InteriorFrame, InteriorTabs, PageMast, SectionHeading } from "@/components/interior/frame";
 import { ProductInquiryForm } from "@/components/product-inquiry-form";
 import { applications } from "@/data/site";
+import { productDuties } from "@/data/application-pump-duties";
+import { getPublicProducts } from "@/lib/public-cms";
 
 const applicationGuidance: Record<string, { background: string; challenges: string[]; selection: string[]; products: string[]; installation: string; enquiry: string[]; faq: Array<[string, string]> }> = {
   "warehouse-fire-protection": {
@@ -87,6 +89,15 @@ export default async function ApplicationDetailPage({ params, searchParams }: Ap
   const guidance = applicationGuidance[application.slug] || applicationGuidance["industrial-plant-fire-protection"];
   const activeView = getApplicationView(view);
   const path = `/applications/${application.slug}`;
+  const duties = activeView === "enquiry" ? [] : productDuties(application.slug);
+  const catalog = new Map((duties.length ? await getPublicProducts() : []).map((product) => [product.slug, product]));
+  const linkedDuties = duties.map((duty) => ({
+    ...duty,
+    products: duty.models.flatMap((slug) => {
+      const model = catalog.get(slug);
+      return model ? [model] : [];
+    }),
+  })).filter((duty) => duty.products.length);
 
   return (
     <InteriorFrame path={path} breadcrumbs={[{ label: "Applications", href: "/applications" }, { label: application.title }]}>
@@ -108,6 +119,15 @@ export default async function ApplicationDetailPage({ params, searchParams }: Ap
             <h3 className="mt-6 font-extrabold">Installation and project files</h3><p className="interior-copy mt-2">{guidance.installation}</p>
           </div>
           <aside className="interior-detail-aside"><h3 className="mb-2">Product configurations</h3><ul className="interior-check-list">{guidance.products.map((item) => <li key={item}><Check size={16} />{item}</li>)}</ul><Link href="/products" className="interior-text-link mt-3" prefetch={false}>Browse products <ArrowRight size={15} /></Link></aside>
+        </section>}
+        {linkedDuties.length > 0 && <section className="interior-detail-panel" aria-label="Pump models by duty">
+          <SectionHeading title="Pump models by duty" />
+          <div className="grid gap-5 md:grid-cols-2">{linkedDuties.map((duty) => <div key={duty.title}>
+            <h3 className="font-extrabold">{duty.title}</h3><p className="interior-copy mt-2">{duty.note}</p>
+            <ul className="mt-3 grid gap-2">{duty.products.map((model) => <li key={model.slug}>
+              <Link className="interior-text-link" href={model.canonicalUrl} prefetch={false}>{model.title} <ArrowRight size={15} /></Link>
+            </li>)}</ul>
+          </div>)}</div>
         </section>}
         {activeView === "enquiry" && <section className="interior-detail-panel interior-split interior-quote-split">
           <div><SectionHeading eyebrow="Project inquiry" title="Information to prepare" /><ul className="interior-check-list">{guidance.enquiry.map((item) => <li key={item}><Check size={16} />{item}</li>)}</ul>

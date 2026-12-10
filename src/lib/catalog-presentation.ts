@@ -1,5 +1,11 @@
 export type CatalogParameter = { name: string; value: string; unit: string };
 
+export const PRODUCT_PAGE_SIZE = 6;
+
+export function catalogPagePath(page: number) {
+  return page > 1 ? `/products?page=${page}` : "/products";
+}
+
 const unitLabels: Record<string, string> = { "l/s": "L/s", "m3/h": "m³/h", "m³/h": "m³/h", gpm: "GPM", mpa: "MPa", bar: "bar", kw: "kW", psi: "psi", mm: "mm", rpm: "rpm", "r/min": "rpm" };
 
 export function displayParameter(param: CatalogParameter): CatalogParameter {

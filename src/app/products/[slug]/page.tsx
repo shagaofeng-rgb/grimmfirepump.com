@@ -7,6 +7,7 @@ import { InteriorFrame, InteriorTabs, SectionHeading } from "@/components/interi
 import { ProductGallery } from "@/components/interior/media";
 import { ProductInquiryForm } from "@/components/product-inquiry-form";
 import { applications, company } from "@/data/site";
+import { applicationForModel } from "@/data/application-pump-duties";
 import { catalogHref, displayParameter, keyParameters } from "@/lib/catalog-presentation";
 import { getRelatedNewsForProduct } from "@/lib/news-automation";
 import { getPublicProduct, getPublicProductKnowledge, getPublicProducts, type PublicProduct } from "@/lib/public-cms";
@@ -85,7 +86,9 @@ export default async function ProductDetailPage({ params, searchParams }: Produc
   const images = Array.from(new Map([{ src: product.image, alt: product.title }, ...product.detailImages].map((item) => [item.src, item])).values());
   const specs = keyParameters(product.parameters);
   const { details: knowledge, summary } = await getPublicProductKnowledge(product);
-  const matchedApplications = applications.filter((app) => knowledge?.relatedApplicationSlugs.includes(app.slug));
+  const duty = applicationForModel(product.slug);
+  const dutyApplication = duty && applications.find((app) => app.slug === duty.application);
+  const matchedApplications = applications.filter((app) => app.slug === dutyApplication?.slug || knowledge?.relatedApplicationSlugs.includes(app.slug));
   const related = active === "overview" || active === "resources"
     ? (await getPublicProducts()).filter((item) => item.slug !== product.slug && item.groupSlug === product.groupSlug).slice(0, 3)
     : [];
@@ -158,6 +161,7 @@ export default async function ProductDetailPage({ params, searchParams }: Produc
                   <SectionHeading eyebrow="Product overview" title={product.slug === "edj-fire-pump-set" ? "One package, three pump roles" : "Product overview"} />
                   <p className="interior-copy">{deck}</p>
                   {product.structureItems[0] && <p className="interior-copy mt-3">{product.structureItems[0]}</p>}
+                  {duty && dutyApplication && <p className="mt-3"><Link className="interior-text-link" href={`/applications/${dutyApplication.slug}`} prefetch={false}>{dutyApplication.title}: {duty.title} <ArrowRight size={15} /></Link></p>}
                   <Link className="interior-text-link mt-4" href={hrefForView("configuration")} scroll={false} prefetch={false}>View configuration <ArrowRight size={15} /></Link>
                 </div>
                 <ProductChecklist title="Project information" lines={projectInputs} />

@@ -4,17 +4,22 @@ import { Gauge } from "lucide-react";
 import { ProductCatalog } from "@/components/interior/catalog";
 import { InteriorFrame, PageMast } from "@/components/interior/frame";
 import { localizedAlternates } from "@/lib/i18n";
-import { getPageNumber } from "@/components/content-pagination";
+import { getPageNumber, getPageSlice } from "@/components/content-pagination";
 import { getPublicProductNavigation, getPublicProducts } from "@/lib/public-cms";
-import { boundedQuery } from "@/lib/catalog-presentation";
+import { boundedQuery, catalogPagePath, PRODUCT_PAGE_SIZE } from "@/lib/catalog-presentation";
 
 export async function generateMetadata({ searchParams }: ProductsPageProps): Promise<Metadata> {
-  const { group, q, sort } = await searchParams;
+  const { group, page, q, sort } = await searchParams;
   const activeGroup = group ? (await getPublicProductNavigation()).find((item) => item.slug === group) : undefined;
+  const requestedPage = getPageNumber(page);
+  const currentPage = !activeGroup && !q && !sort && requestedPage > 1
+    ? getPageSlice(await getPublicProducts(), requestedPage, PRODUCT_PAGE_SIZE).currentPage : 1;
+  const canonical = catalogPagePath(currentPage);
+  const catalogTitle = "Fire Pump Products and Water System Catalog";
   return {
-    title: activeGroup ? `${activeGroup.title} | GRIMM PUMP Products` : "Fire Pump Products and Water System Catalog",
+    title: activeGroup ? `${activeGroup.title} | GRIMM PUMP Products` : currentPage > 1 ? `${catalogTitle} | Page ${currentPage}` : catalogTitle,
     description: activeGroup?.description || "Browse GRIMM fire pump packages, diesel fire pumps, electric fire pumps, jockey pumps, booster systems and sewage pump products.",
-    alternates: localizedAlternates("/products"),
+    alternates: currentPage > 1 ? { canonical, languages: { en: canonical, "x-default": canonical } } : localizedAlternates("/products"),
     ...(q || sort || (activeGroup && !activeGroup.items.length) ? { robots: { index: false, follow: true } } : {}),
   };
 }
