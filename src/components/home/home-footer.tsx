@@ -4,7 +4,7 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import { company } from "@/data/site";
 import { FooterSocialLinks } from "@/components/footer";
 
-const links = ["Home", "Products", "Solutions", "Quality", "Projects", "About", "Contact"];
+const links = ["Home", "Products", "Solutions", "Quality", "Projects", "News", "About", "Contact"];
 
 export function HomeFooter() {
   return (
