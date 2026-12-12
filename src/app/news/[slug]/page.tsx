@@ -5,6 +5,7 @@ import { ArticleReader } from "@/components/interior/editorial";
 import { InteriorFrame } from "@/components/interior/frame";
 import { company } from "@/data/site";
 import { getNewsArticle } from "@/lib/news-automation";
+import { industryEditions } from "@/lib/industryEditions";
 import { safeArticleImageUrl } from "@/lib/article-content";
 
 type NewsDetailProps = { params: Promise<{ slug: string }> };
@@ -48,7 +49,7 @@ export async function generateMetadata({ params }: NewsDetailProps): Promise<Met
       description,
       images: [article.coverImageUrl],
     },
-    robots: article.indexable === true && article.generatedModel === "grimm-news-v2" ? { index: true, follow: true } : { index: false, follow: true },
+    robots: article.indexable === true && (article.generatedModel === "grimm-news-v2" || industryEditions.includes(article)) ? { index: true, follow: true } : { index: false, follow: true },
   };
 }
 
@@ -68,7 +69,7 @@ export default async function NewsDetailPage({ params }: NewsDetailProps) {
     "@type": "Article",
     headline: article.title,
     description: article.summary,
-    image: [article.coverImageUrl],
+    image: [industryEditions.includes(article) ? new URL(article.coverImageUrl, company.website).href : article.coverImageUrl],
     datePublished: article.publishAt || article.sourcePublishedAt,
     dateModified: article.updatedAt,
     author: { "@type": "Organization", name: company.shortName, url: company.website },
@@ -99,6 +100,7 @@ export default async function NewsDetailPage({ params }: NewsDetailProps) {
         imageCredit={imageSource && <>Image source: <a className="underline" href={imageSource} target="_blank" rel="noreferrer">{sourcePageHost}</a></>}
         source={
           <section className="interior-source">
+            {article.slug === "multi-tenant-warehouse-fire-pump-quotes" && <p className="interior-copy"><a className="interior-text-link" href="/products/edj-fire-pump-set">Explore the EDJ Fire Pump Set</a></p>}
             <h2 className="interior-subtitle">Original source and editorial note</h2>
             <dl className="interior-copy mt-3 grid gap-1 text-sm">
               <div><dt className="inline font-bold">Source: </dt><dd className="inline">{article.sourceName}</dd></div>

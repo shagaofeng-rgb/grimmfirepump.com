@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import { industryEditions } from "./industryEditions";
 import { revalidateTag, unstable_cache } from "next/cache";
 import { NEWS_AUTOMATION_ENABLED } from "@/lib/news-automation-policy";
 import { company } from "@/data/site";
@@ -295,14 +296,18 @@ const cachedPublicNewsArticles = unstable_cache(listNewsArticles, ["public-news-
 
 export async function listPublishedNews(siteId = SITE_ID) {
   const seenSlugs = new Set<string>();
-  return (await cachedPublicNewsArticles(siteId)).filter((item) => {
+  const published = (await cachedPublicNewsArticles(siteId)).filter((item) => {
     if (!(["published", "frontend_verifying", "published_success"] as NewsStatus[]).includes(item.status) || item.indexable !== true || item.generatedModel !== "grimm-news-v2" || seenSlugs.has(item.slug)) return false;
     seenSlugs.add(item.slug);
     return true;
   });
+  const added = industryEditions.filter(item => item.siteId === siteId && item.status === "published" && item.indexable && !seenSlugs.has(item.slug));
+  return published.concat(added).sort((a,b) => Date.parse(b.publishAt || b.createdAt) - Date.parse(a.publishAt || a.createdAt));
 }
 
 export async function getNewsArticle(slug: string, siteId = SITE_ID) {
+  const edition = industryEditions.find(item => item.siteId === siteId && item.slug === slug && item.status === "published");
+  if (edition) return edition;
   return (await cachedPublicNewsArticles(siteId)).find(
     (item) => item.slug === slug && (["published", "frontend_verifying", "published_success"] as NewsStatus[]).includes(item.status),
   );
