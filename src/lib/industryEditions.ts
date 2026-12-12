@@ -25,11 +25,11 @@ export const industryEditions: NewsArticle[] = [
       "This example concerns the commercial scope of attendance. The project team and relevant authorities determine which inspections and approvals the building requires. A supplier attendance allowance cannot establish readiness for occupation.",
       "## Which delivery date is the supplier quoting?",
       "A quotation might promise a lead time from receipt of an order. Another might start the clock when the buyer approves the drawings. On a project with several tenant reviews, the interval between those two events can influence the programme as much as factory lead time. Ask for both the starting event and the destination associated with each date.",
-      "For example, a date for equipment to leave the factory differs from a date for delivery to a particular building. Give each bidder the proposed delivery address, receiving party and any known restrictions on the delivery window. Identify who will confirm that the receiving area is available. This gives logistics and purchasing colleagues the same event to plan around.",
+      "A factory dispatch date differs from the date the equipment will reach a particular building. Give each bidder the proposed delivery address, receiving party and any known restrictions on the delivery window. Identify who will confirm that the receiving area is available. This gives logistics and purchasing colleagues the same event to plan around.",
       "## What the facilities team should be able to find later",
       "Once a unit changes hands, the person receiving a service call may never have seen the original tender. Give that person a way to trace the installed equipment back to the accepted offer. A useful handover index connects each asset identifier to its model, serial number, final drawing revision, applicable test record and service contact.",
       "One simple review is to choose a controller from the equipment list and ask a colleague to locate the matching document in the proposed handover folder. If several files have the same title and different issue dates, ask the supplier which copy is current and who maintains the register. This small exercise also reveals whether records are organised by building or only by purchase order.",
-      "For a warehouse with flexible leases, our first question at the next tender meeting would be which revision every bidder has priced. Once that answer is clear, the purchaser can compare the cost of the package, the timing of the delivery and the work left for the site team on equal terms."
+      "At the next tender meeting for a warehouse with flexible leases, ask which revision every bidder has priced. Once that answer is clear, the purchaser can compare the cost of the package, the timing of the delivery and the work left for the site team on equal terms."
     ],
     "category": "Industrial procurement",
     "language": "en",
@@ -46,7 +46,7 @@ export const industryEditions: NewsArticle[] = [
     ],
     "sourceFingerprint": "516b9353c19c7a71cd1ea1e3111a92544c7de155aaabc848abf41f72a5effb3b",
     "eventFingerprint": "b4d54ea4b46e31b06846aa57b5465b8ef742e0d64acb7ed8f09fe296f0e42229",
-    "contentHash": "6de215020ad3faba3c7700d68d42b0cc98bc0946e2e21efa28956b26fe411feb",
+    "contentHash": "25410aab624a3a83dfb13598e330eabdd47c7c0f389122b94cf9eadefbc8062c",
     "relatedProducts": [],
     "coverImageUrl": "/editorial/multi-tenant-warehouse-fire-pump-quotes.webp",
     "coverImageSourceUrl": "https://www.grimmfirepump.com/editorial/multi-tenant-warehouse-fire-pump-quotes.webp",
