@@ -35,7 +35,8 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
     <InteriorFrame path="/news" breadcrumbs={[{ label: "News" }]}>
       <PageMast eyebrow="Resources" title="Industry news" text="External industry updates with original sources and publication dates." />
       <section className="interior-shell interior-band">
-        {featured ? (
+        {getPageNumber(page)===1 && <article><a href="/industry-news/warehouse-expansion-pump-quote.html"><img src="/industry-news/warehouse-expansion-pump-quote.webp" alt="Distribution warehouse with high storage racks and red overhead pipework" width="1672" height="941" style={{display:"block",width:"100%",height:"auto",maxWidth:"720px"}} /><div><small><time dateTime="2026-12-13">13 December 2026</time></small><h2>One warehouse replaces two. Which fire pump records still apply?</h2><p>When several distribution operations move into one building, keep the old equipment schedules separate from the approved requirements for the new site.</p></div></a></article>}
+{featured ? (
           <div className="interior-split">
             <div><h2 className="sr-only">Featured update</h2><div className="interior-news-feature"><EditorialFeature item={featured} linkText="Read update" /></div></div>
             {rest.length > 0 && <div><SectionHeading title="Industry updates" /><EditorialRows items={rest} linkText="Read update" /></div>}
