@@ -11,7 +11,10 @@ export const metadata: Metadata = {
   alternates: localizedAlternates("/"),
 };
 
-export const dynamic = "force-dynamic";
+// This unprefixed URL always renders in English. Localized pages retain
+// their request-derived language and direction in the root layout.
+export const dynamic = "force-static";
+export const revalidate = 3600;
 
 export default function Home() {
   return (
