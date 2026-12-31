@@ -112,8 +112,23 @@ export async function middleware(request: NextRequest) {
     target.search = "";
     return NextResponse.redirect(target, 301);
   }
+  if (pathname === "/catalog-results" || pathname.startsWith("/catalog-results/")) {
+    return new NextResponse(null, { status: 404 });
+  }
+
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-site-locale", /^\/admin(?:\/|$)/.test(pathname) ? "zh-CN" : pathname.match(localePattern)?.[1] || "en");
+
+  if (request.method === "GET" || request.method === "HEAD") {
+    const query = request.nextUrl.searchParams;
+    const list = pathname === "/products" && ["group", "page", "q", "sort"].some((key) => query.has(key));
+    const tab = /^\/products\/[^/]+$/.test(pathname) && query.has("view");
+    if (list || tab) {
+      const target = request.nextUrl.clone();
+      target.pathname = pathname.replace("/products", "/catalog-results");
+      return NextResponse.rewrite(target, { request: { headers: requestHeaders } });
+    }
+  }
 
   const protectsAdminPage = pathname.startsWith("/admin") && pathname !== "/admin/login";
   const protectsAdminApi = pathname.startsWith("/api/admin/")

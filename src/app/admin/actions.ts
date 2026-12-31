@@ -230,6 +230,8 @@ export async function saveProduct(_: EditorResult, formData: FormData): Promise<
   }
   await cmsStore.upsertProduct(item);
   revalidateTag("cms-products");
+  // Also evict previously missing URLs, renamed slugs and related cards.
+  revalidatePath("/products/[slug]", "page");
   await audit("save_product", item.id);
   revalidatePath("/admin/products");
   revalidatePath("/");
@@ -246,6 +248,8 @@ export async function deleteProduct(formData: FormData) {
   const existing = (await listCmsProducts()).find((item) => item.id === id);
   if (existing) await cmsStore.upsertProduct({ ...existing, status: "archived", indexable: false, updatedAt: new Date().toISOString() });
   revalidateTag("cms-products");
+  // Also evict previously missing URLs, renamed slugs and related cards.
+  revalidatePath("/products/[slug]", "page");
   await audit("delete_product", id);
   revalidatePath("/admin/products");
   revalidatePath("/");
