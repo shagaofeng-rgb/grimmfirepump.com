@@ -4,15 +4,21 @@ import { unstable_cache } from "next/cache";
 import { DEFAULT_BLOG_CATEGORY } from "@/lib/blog-taxonomy";
 import { getProductDisplayName, getProductFamily } from "@/lib/product-taxonomy";
 import { buildProductNavigation, publicCategorySlug, publicProductCategory } from "@/lib/product-navigation";
-import { readStoreItem } from "@/lib/local-store";
+import { readStore } from "@/lib/local-store";
 import { getProductKnowledge } from "@/lib/product-knowledge";
 import type { CmsProductKnowledge } from "@/lib/admin-cms";
 
 const publicContentRevalidateSeconds = 3600;
 const cachedCmsProducts = unstable_cache(listCmsProducts, ["public-cms-products-v2"], { revalidate: publicContentRevalidateSeconds, tags: ["cms-products"] });
-const cachedProductCategories = unstable_cache(listProductCategories, ["public-cms-product-categories-v1"], { revalidate: publicContentRevalidateSeconds, tags: ["cms-product-categories"] });
+const cachedProductCategories = cache(unstable_cache(listProductCategories, ["public-cms-product-categories-v1"], { revalidate: publicContentRevalidateSeconds, tags: ["cms-product-categories"] }));
 const cachedCmsNews = unstable_cache(listCmsNews, ["public-cms-blog-v3"], { revalidate: publicContentRevalidateSeconds, tags: ["cms-blog"] });
-const cachedProductKnowledge = unstable_cache((slug: string) => readStoreItem<CmsProductKnowledge>("cms-product-knowledge.json", `knowledge_${slug}`), ["public-cms-knowledge-v1"], { revalidate: publicContentRevalidateSeconds, tags: ["cms-product-knowledge"] });
+// The whole knowledge collection is small and invalidated together by admin.
+// Share one store read even for products that only have built-in defaults.
+const cachedProductKnowledge = cache(unstable_cache(
+  () => readStore<CmsProductKnowledge[]>("cms-product-knowledge.json", []),
+  ["public-cms-knowledge-v2", process.env.VERCEL_DEPLOYMENT_ID || "local"],
+  { revalidate: publicContentRevalidateSeconds, tags: ["cms-product-knowledge"] },
+));
 
 export type PublicProduct = {
   slug: string;
@@ -181,7 +187,8 @@ export async function getPublicProduct(slug: string) {
 }
 
 export async function getPublicProductKnowledge(product: PublicProduct) {
-  const record = await cachedProductKnowledge(product.knowledgeSlug);
+  const id = `knowledge_${product.knowledgeSlug}`;
+  const record = (await cachedProductKnowledge()).find((row) => row.id === id);
   const defaults = getProductKnowledge(product.slug, product.title, product.category);
   const details = record ? record.enabled ? record : null : defaults;
   const useKnowledgeSummary = details && (details.solutionSummary !== defaults.solutionSummary
@@ -189,7 +196,7 @@ export async function getPublicProductKnowledge(product: PublicProduct) {
   return { details, summary: useKnowledgeSummary ? details.solutionSummary : "" };
 }
 
-export async function getPublicPosts() {
+export const getPublicPosts = cache(async function getPublicPosts() {
   const cmsNews = await cachedCmsNews();
   const cmsMapped = cmsNews
     .filter((item) => item.status === "published" && !isLegacyImportedBlogSlug(item.slug) && new Date(item.publishAt || item.createdAt).getTime() <= Date.now())
@@ -198,7 +205,7 @@ export async function getPublicPosts() {
   // A legacy import once created two records with one slug. Keep public routes
   // deterministic even if malformed historical data is encountered again.
   return cmsMapped.filter((post, index, items) => items.findIndex((candidate) => candidate.slug === post.slug) === index);
-}
+});
 
 export async function getPublicPost(slug: string) {
   return (await getPublicPosts()).find((item) => item.slug === slug);
